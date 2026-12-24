@@ -30,7 +30,7 @@
     "import/no-cycle": "error",
     "import/no-unassigned-import": "off"
   },
-  "ignorePatterns": ["dist/**", "coverage/**", ".local-deps/**"],
+  "ignorePatterns": ["dist/**", "coverage/**", ".local-deps/**", "exchange-tool/**"],
   "overrides": [
     {
       "files": ["**/*.test.ts", "**/*.test.tsx", "src/test/**"],

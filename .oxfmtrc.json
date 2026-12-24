@@ -4,5 +4,12 @@
   "trailingComma": "all",
   "arrowParens": "avoid",
   "sortPackageJson": false,
-  "ignorePatterns": ["**/*.md", "dist/**", "coverage/**", ".local-deps/**", "pnpm-lock.yaml"]
+  "ignorePatterns": [
+    "**/*.md",
+    "dist/**",
+    "coverage/**",
+    ".local-deps/**",
+    "exchange-tool/**",
+    "pnpm-lock.yaml"
+  ]
 }
