@@ -8,6 +8,7 @@ import {
 import { CURVE_FLAGS, type Curve } from "../core/curves";
 import { MAX_KEY_FILE_BYTES, readKeyFile } from "./readKeyFile";
 import { Section } from "./Section";
+import { OptionGroup } from "./OptionGroup";
 
 type KeyInputProps = {
   title: string;
@@ -57,19 +58,19 @@ export const KeyInput = ({
 
   return (
     <Section title={title}>
-      <SegmentedControl
-        selectedValue={curve}
-        onSelectedChange={selected => onCurveChange(selected as Curve)}
-        tabLayout="fit"
-        className="self-start"
-        aria-label="Curve"
-      >
-        {Object.entries(CURVE_FLAGS).map(([name, flag]) => (
-          <SegmentedControlButton key={name} value={name}>
-            {`${name} (${flag})`}
-          </SegmentedControlButton>
-        ))}
-      </SegmentedControl>
+      <OptionGroup className="self-start" label="Curve">
+        <SegmentedControl
+          selectedValue={curve}
+          onSelectedChange={selected => onCurveChange(selected as Curve)}
+          tabLayout="fit"
+        >
+          {Object.entries(CURVE_FLAGS).map(([name, flag]) => (
+            <SegmentedControlButton key={name} value={name}>
+              {`${name} (${flag})`}
+            </SegmentedControlButton>
+          ))}
+        </SegmentedControl>
+      </OptionGroup>
       <TextInput
         label={label}
         multiline

@@ -4,6 +4,7 @@ import { Section } from "../components/Section";
 import { Warnings } from "../components/Warnings";
 import type { ReadType } from "./logic";
 import type { ReadViewModel } from "./useReadViewModel";
+import { OptionGroup } from "../components/OptionGroup";
 
 const Result = ({ result }: { result: ReadViewModel["result"] }) => {
   if (!result) return <p className="body-2 text-muted">Paste a payload to read it.</p>;
@@ -33,17 +34,17 @@ export const ReadView = ({
     <Section title="Payload">
       <div className="flex flex-col gap-8">
         <span className="body-3 text-muted">Exchange type</span>
-        <SegmentedControl
-          selectedValue={type}
-          onSelectedChange={value => onTypeChange(value as ReadType)}
-          tabLayout="fit"
-          className="self-start"
-          aria-label="Exchange type"
-        >
-          <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
-          <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
-          <SegmentedControlButton value="fund">Fund</SegmentedControlButton>
-        </SegmentedControl>
+        <OptionGroup className="self-start" label="Exchange type">
+          <SegmentedControl
+            selectedValue={type}
+            onSelectedChange={value => onTypeChange(value as ReadType)}
+            tabLayout="fit"
+          >
+            <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
+            <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
+            <SegmentedControlButton value="fund">Fund</SegmentedControlButton>
+          </SegmentedControl>
+        </OptionGroup>
       </div>
       <TextInput
         label="Payload (base64url)"

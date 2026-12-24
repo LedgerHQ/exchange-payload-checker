@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { TEST_SCALAR, explicitCurvePems, pkcs8Pem, pkcs8PemOn, sec1Pem, toPem } from "../test/keys";
+import {
+  TEST_SCALAR,
+  explicitCurvePems,
+  pemBlock,
+  pkcs8Pem,
+  pkcs8PemOn,
+  sec1Pem,
+  toPem,
+} from "../test/keys";
 import { isValidScalar, parseEcPrivateKeyPem, publicKeyOf, resolveSigningKey } from "./privateKey";
 
 describe("parseEcPrivateKeyPem", () => {
@@ -67,7 +75,10 @@ describe("parseEcPrivateKeyPem", () => {
   });
 
   it("rejects an encrypted key", () => {
-    const traditional = `-----BEGIN EC PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00\n\nAAAA\n-----END EC PRIVATE KEY-----`;
+    const traditional = pemBlock(
+      "EC PRIVATE KEY",
+      "Proc-Type: 4,ENCRYPTED\nDEK-Info: AES-256-CBC,00\n\nAAAA",
+    );
 
     expect(parseEcPrivateKeyPem(traditional).error).toMatch(/Encrypted/);
     expect(
@@ -78,11 +89,7 @@ describe("parseEcPrivateKeyPem", () => {
   it.each([
     ["text that is not PEM", "hello", /Paste an EC private key/],
     ["a hex key", "07".repeat(32), /Paste an EC private key/],
-    [
-      "invalid base64",
-      "-----BEGIN EC PRIVATE KEY-----\n!!!\n-----END EC PRIVATE KEY-----",
-      /Could not read/,
-    ],
+    ["invalid base64", pemBlock("EC PRIVATE KEY", "!!!"), /Could not read/],
     [
       "truncated DER",
       toPem("EC PRIVATE KEY", Uint8Array.of(0x30, 0x40, 2, 1, 1)),

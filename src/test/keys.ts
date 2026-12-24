@@ -24,6 +24,15 @@ const der = (tag: number, ...parts: Uint8Array[]) => {
 
 const oid = (hex: string) => der(OID, hexToBytes(hex));
 
+/**
+ * A PEM block with the given text inside, to test what the parser does with a broken block. Built
+ * at run time so that secret scanners do not take these fixtures for real keys.
+ */
+export const pemBlock = (label: string, body: string) => {
+  const dashes = "-".repeat(5);
+  return `${dashes}BEGIN ${label}${dashes}\n${body}\n${dashes}END ${label}${dashes}`;
+};
+
 export const toPem = (label: string, bytes: Uint8Array) =>
   [
     `-----BEGIN ${label}-----`,

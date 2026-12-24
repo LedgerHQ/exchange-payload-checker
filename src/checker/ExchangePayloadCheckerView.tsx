@@ -36,6 +36,7 @@ import {
   type TransactionType,
 } from "./logic";
 import type { ExchangePayloadCheckerViewModel } from "./useExchangePayloadCheckerViewModel";
+import { OptionGroup } from "../components/OptionGroup";
 
 const CURVE_ITEMS = CURVES.map(curve => ({ value: curve, label: curve }));
 
@@ -57,29 +58,31 @@ const TransactionInputs = ({
     <div className="flex flex-wrap gap-24">
       <div className="flex flex-col gap-8">
         <span className="body-3 text-muted">Transaction type</span>
-        <SegmentedControl
-          selectedValue={transactionType}
-          onSelectedChange={value => onTransactionTypeChange(value as TransactionType)}
-          tabLayout="fit"
-          aria-label="Transaction type"
-        >
-          <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
-          <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
-        </SegmentedControl>
+        <OptionGroup label="Transaction type">
+          <SegmentedControl
+            selectedValue={transactionType}
+            onSelectedChange={value => onTransactionTypeChange(value as TransactionType)}
+            tabLayout="fit"
+          >
+            <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
+            <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
+          </SegmentedControl>
+        </OptionGroup>
       </div>
       {transactionType === "swap" ? (
         <div className="flex flex-col gap-8">
           <span className="body-3 text-muted">Payload format</span>
-          <SegmentedControl
-            selectedValue={swapFormatChoice}
-            onSelectedChange={value => onSwapFormatChoiceChange(value as SwapFormatChoice)}
-            tabLayout="fit"
-            aria-label="Swap payload format"
-          >
-            <SegmentedControlButton value="auto">Auto</SegmentedControlButton>
-            <SegmentedControlButton value="ng">NG</SegmentedControlButton>
-            <SegmentedControlButton value="legacy">Legacy</SegmentedControlButton>
-          </SegmentedControl>
+          <OptionGroup label="Swap payload format">
+            <SegmentedControl
+              selectedValue={swapFormatChoice}
+              onSelectedChange={value => onSwapFormatChoiceChange(value as SwapFormatChoice)}
+              tabLayout="fit"
+            >
+              <SegmentedControlButton value="auto">Auto</SegmentedControlButton>
+              <SegmentedControlButton value="ng">NG</SegmentedControlButton>
+              <SegmentedControlButton value="legacy">Legacy</SegmentedControlButton>
+            </SegmentedControl>
+          </OptionGroup>
         </div>
       ) : null}
     </div>
@@ -100,16 +103,16 @@ const CalEnvControl = ({
 }: Pick<ExchangePayloadCheckerViewModel, "calEnv" | "onCalEnvChange">) => (
   <>
     <span className="body-3 text-muted">CAL environment</span>
-    <SegmentedControl
-      selectedValue={calEnv}
-      onSelectedChange={value => onCalEnvChange(value as CalEnv)}
-      tabLayout="fit"
-      className="self-start"
-      aria-label="CAL environment"
-    >
-      <SegmentedControlButton value="prod">Production</SegmentedControlButton>
-      <SegmentedControlButton value="test">Test</SegmentedControlButton>
-    </SegmentedControl>
+    <OptionGroup className="self-start" label="CAL environment">
+      <SegmentedControl
+        selectedValue={calEnv}
+        onSelectedChange={value => onCalEnvChange(value as CalEnv)}
+        tabLayout="fit"
+      >
+        <SegmentedControlButton value="prod">Production</SegmentedControlButton>
+        <SegmentedControlButton value="test">Test</SegmentedControlButton>
+      </SegmentedControl>
+    </OptionGroup>
   </>
 );
 
@@ -231,16 +234,16 @@ const PartnerKeyInputs = (viewModel: ExchangePayloadCheckerViewModel) => {
 
   return (
     <Section title="Partner public key">
-      <SegmentedControl
-        selectedValue={keySource}
-        onSelectedChange={value => onKeySourceChange(value as KeySource)}
-        tabLayout="fit"
-        className="self-start"
-        aria-label="Partner public key source"
-      >
-        <SegmentedControlButton value="provider">Ledger provider</SegmentedControlButton>
-        <SegmentedControlButton value="custom">Custom key</SegmentedControlButton>
-      </SegmentedControl>
+      <OptionGroup className="self-start" label="Partner public key source">
+        <SegmentedControl
+          selectedValue={keySource}
+          onSelectedChange={value => onKeySourceChange(value as KeySource)}
+          tabLayout="fit"
+        >
+          <SegmentedControlButton value="provider">Ledger provider</SegmentedControlButton>
+          <SegmentedControlButton value="custom">Custom key</SegmentedControlButton>
+        </SegmentedControl>
+      </OptionGroup>
 
       {keySource === "provider" ? (
         <ProviderKeyInputs {...viewModel} />

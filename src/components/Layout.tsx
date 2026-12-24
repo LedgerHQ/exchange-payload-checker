@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   Banner,
   SegmentedControl,
   SegmentedControlButton,
   ThemeProvider,
 } from "@ledgerhq/lumen-ui-react";
-import { TOOLS, selectTool, useTool, type ToolId } from "../tools";
+import { TOOLS, selectTool, takeFocusRequest, useTool, type ToolId } from "../tools";
+import { OptionGroup } from "./OptionGroup";
 
 const DEFAULT_PRIVACY_NOTE =
   "The payload, signature and public key are never sent anywhere. Only the public Ledger provider list is fetched.";
@@ -24,24 +25,32 @@ export function Layout({
   children,
 }: LayoutProps) {
   const tool = useTool();
+  const navigation = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!takeFocusRequest()) return;
+    navigation.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus();
+  }, []);
 
   return (
     <ThemeProvider colorScheme="system">
       <main className="bg-canvas min-h-screen px-24 py-32 body-2 text-base">
-        <div className="mx-auto flex w-full max-w-960 flex-col gap-24">
-          <SegmentedControl
-            selectedValue={tool}
-            onSelectedChange={value => selectTool(value as ToolId)}
-            tabLayout="fit"
-            className="self-start"
-            aria-label="Tool"
-          >
-            {TOOLS.map(({ id, label }) => (
-              <SegmentedControlButton key={id} value={id}>
-                {label}
-              </SegmentedControlButton>
-            ))}
-          </SegmentedControl>
+        <div className="mx-auto flex w-full max-w-[960px] flex-col gap-24">
+          <div ref={navigation} className="self-start">
+            <OptionGroup label="Tool">
+              <SegmentedControl
+                selectedValue={tool}
+                onSelectedChange={value => selectTool(value as ToolId)}
+                tabLayout="fit"
+              >
+                {TOOLS.map(({ id, label }) => (
+                  <SegmentedControlButton key={id} value={id}>
+                    {label}
+                  </SegmentedControlButton>
+                ))}
+              </SegmentedControl>
+            </OptionGroup>
+          </div>
           <header className="flex flex-col gap-8">
             <h1 className="heading-3 text-base">{title}</h1>
             {description ? <p className="body-2 text-muted">{description}</p> : null}

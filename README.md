@@ -58,7 +58,7 @@ A compressed public key is printed as the 65-byte uncompressed point, the form t
 
 ## Privacy
 
-Everything runs in your browser. The payload, signature, public key and private key are never sent anywhere, logged, stored or put in the URL. The fields are in a form with autocomplete off, so the browser does not keep them in its history, and the page asks browsers not to offer translation, which would send the text to a translation service. The URL only holds the name of the open tool (`#check`, `#generate`, `#read`, `#hex`). The page only fetches the public partner keys from the Ledger CAL API: `https://crypto-assets-service.api.ledger.com/v1/partners?service_name=<swap|sell>&env=<prod|test>`.
+Everything runs in your browser. The payload, signature, public key and private key are never sent anywhere, logged, stored or put in the URL. The fields are in a form with autocomplete off, so the browser does not keep them in its history, and the page asks browsers not to offer translation, which would send the text to a translation service. The URL only holds the name of the open tool (`#check`, `#generate`, `#read`, `#hex`). Switching to another tool clears the fields of the one you leave, so a key does not stay in the page longer than needed. The page only fetches the public partner keys from the Ledger CAL API: `https://crypto-assets-service.api.ledger.com/v1/partners?service_name=<swap|sell>&env=<prod|test>`. The built page has a Content Security Policy that allows no other connection and no script but its own.
 
 Sign with a key made for tests. The key of a production integration belongs in the key storage of your backend, not in a browser.
 
@@ -101,13 +101,13 @@ EXCHANGE_TOOL_DIR="$PWD/../exchange-tool" pnpm test:conformance
 
 ## Checker package version
 
-The version of `@ledgerhq/hw-app-exchange` with the checker is not published on npm yet ([LedgerHQ/ledger-live#23117](https://github.com/LedgerHQ/ledger-live/pull/23117)). Until it is, the package is built from that PR and committed in `.local-deps/`:
+The version of `@ledgerhq/hw-app-exchange` with the checker is not published on npm. It comes from [LedgerHQ/ledger-live#23117](https://github.com/LedgerHQ/ledger-live/pull/23117), which was closed without being merged, so the tarball committed in `.local-deps/` is the source of the checks:
 
 ```json
 "@ledgerhq/hw-app-exchange": "file:.local-deps/ledgerhq-hw-app-exchange-0.28.0.tgz",
 ```
 
-To rebuild the tarball from a ledger-live checkout that has the change:
+To rebuild the tarball, check out the code of that PR in ledger-live (`git fetch origin pull/23117/head && git switch --detach FETCH_HEAD`), then:
 
 ```sh
 pnpm --filter @ledgerhq/hw-app-exchange build
@@ -115,7 +115,7 @@ cd libs/ledgerjs/packages/hw-app-exchange
 pnpm pack --pack-destination <this repo>/.local-deps
 ```
 
-Once the PR is released, switch to the published version, run `pnpm install` and delete `.local-deps/`:
+If the checker is published one day, switch to the published version, run `pnpm install` and delete `.local-deps/`:
 
 ```json
 "@ledgerhq/hw-app-exchange": "<published version>",

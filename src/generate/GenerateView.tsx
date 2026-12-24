@@ -13,6 +13,7 @@ import { Warnings } from "../components/Warnings";
 import type { SignFormat } from "../core/sign";
 import type { GenerateType } from "./logic";
 import type { GenerateResult, GenerateViewModel } from "./useGenerateViewModel";
+import { OptionGroup } from "../components/OptionGroup";
 
 const FORMAT_HELPERS: Record<SignFormat, string> = {
   jwt: 'jwt signs "." + payload, which is what Ledger Live and the Exchange app verify.',
@@ -24,27 +25,29 @@ const TransactionInputs = ({ type, format, onTypeChange, onFormatChange }: Gener
     <div className="flex flex-wrap gap-24">
       <div className="flex flex-col gap-8">
         <span className="body-3 text-muted">Transaction type</span>
-        <SegmentedControl
-          selectedValue={type}
-          onSelectedChange={value => onTypeChange(value as GenerateType)}
-          tabLayout="fit"
-          aria-label="Transaction type"
-        >
-          <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
-          <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
-        </SegmentedControl>
+        <OptionGroup label="Transaction type">
+          <SegmentedControl
+            selectedValue={type}
+            onSelectedChange={value => onTypeChange(value as GenerateType)}
+            tabLayout="fit"
+          >
+            <SegmentedControlButton value="swap">Swap</SegmentedControlButton>
+            <SegmentedControlButton value="sell">Sell</SegmentedControlButton>
+          </SegmentedControl>
+        </OptionGroup>
       </div>
       <div className="flex flex-col gap-8">
         <span className="body-3 text-muted">Sign format</span>
-        <SegmentedControl
-          selectedValue={format}
-          onSelectedChange={value => onFormatChange(value as SignFormat)}
-          tabLayout="fit"
-          aria-label="Sign format"
-        >
-          <SegmentedControlButton value="jwt">jwt</SegmentedControlButton>
-          <SegmentedControlButton value="raw">raw</SegmentedControlButton>
-        </SegmentedControl>
+        <OptionGroup label="Sign format">
+          <SegmentedControl
+            selectedValue={format}
+            onSelectedChange={value => onFormatChange(value as SignFormat)}
+            tabLayout="fit"
+          >
+            <SegmentedControlButton value="jwt">jwt</SegmentedControlButton>
+            <SegmentedControlButton value="raw">raw</SegmentedControlButton>
+          </SegmentedControl>
+        </OptionGroup>
       </div>
     </div>
     <p className="body-3 text-muted">{FORMAT_HELPERS[format]}</p>

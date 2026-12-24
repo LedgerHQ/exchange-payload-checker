@@ -27,6 +27,18 @@ const subscribe = (onChange: () => void) => {
 export const useTool = (): ToolId =>
   useSyncExternalStore(subscribe, () => toolOfHash(window.location.hash));
 
+// The page of the new tool replaces the navigation, so its button gets the focus back on mount.
+let focusOnOpen = false;
+
 export const selectTool = (tool: ToolId) => {
+  if (tool === toolOfHash(window.location.hash)) return;
+  focusOnOpen = true;
   window.location.hash = tool;
+};
+
+/** Whether the tool was opened from the navigation, once. */
+export const takeFocusRequest = (): boolean => {
+  const requested = focusOnOpen;
+  focusOnOpen = false;
+  return requested;
 };

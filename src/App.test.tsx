@@ -36,6 +36,27 @@ describe("App", () => {
     expect(window.location.hash).toBe("#check");
   });
 
+  it("keeps the focus on the tool button after a switch", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole("radio", { name: "Hex" }));
+
+    expect(await screen.findByRole("heading", { name: "Key to Hex" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Hex" })).toHaveFocus();
+  });
+
+  it("names every group of options", () => {
+    render(<App />);
+
+    expect(screen.getByRole("group", { name: "Tool" })).toContainElement(
+      screen.getByRole("radio", { name: "Generate" }),
+    );
+    for (const radioGroup of screen.getAllByRole("radiogroup")) {
+      expect(radioGroup.closest("fieldset")?.querySelector("legend")?.textContent).not.toBe("");
+    }
+  });
+
   it.each([
     ["#check", "Exchange Payload Checker"],
     ["#generate", "Exchange Payload Generator"],

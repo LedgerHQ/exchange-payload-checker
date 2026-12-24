@@ -4,6 +4,7 @@ import { Output } from "../components/Output";
 import { Section } from "../components/Section";
 import type { KeyType } from "./logic";
 import type { HexViewModel } from "./useHexViewModel";
+import { OptionGroup } from "../components/OptionGroup";
 
 const KEY_LABELS: Record<KeyType, string> = {
   public: "Public key (PEM, PUBLIC KEY)",
@@ -22,16 +23,16 @@ export const HexView = ({
 }: HexViewModel) => (
   <div className="flex flex-col gap-32">
     <Section title="Key type">
-      <SegmentedControl
-        selectedValue={keyType}
-        onSelectedChange={value => onKeyTypeChange(value as KeyType)}
-        tabLayout="fit"
-        className="self-start"
-        aria-label="Key type"
-      >
-        <SegmentedControlButton value="public">public</SegmentedControlButton>
-        <SegmentedControlButton value="private">private</SegmentedControlButton>
-      </SegmentedControl>
+      <OptionGroup className="self-start" label="Key type">
+        <SegmentedControl
+          selectedValue={keyType}
+          onSelectedChange={value => onKeyTypeChange(value as KeyType)}
+          tabLayout="fit"
+        >
+          <SegmentedControlButton value="public">public</SegmentedControlButton>
+          <SegmentedControlButton value="private">private</SegmentedControlButton>
+        </SegmentedControl>
+      </OptionGroup>
     </Section>
 
     <KeyInput
