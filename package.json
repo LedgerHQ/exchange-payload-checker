@@ -2,7 +2,7 @@
   "name": "exchange-payload-checker",
   "version": "0.1.0",
   "private": true,
-  "description": "Check a Ledger Swap or Sell partner payload and signature in the browser, without a device.",
+  "description": "Check, generate and read Ledger Swap and Sell partner payloads and signatures in the browser, without a device.",
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@10.24.0",
@@ -19,7 +19,8 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "test:conformance": "vitest run --config vitest.conformance.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -27,6 +28,8 @@
     "@ledgerhq/hw-app-exchange": "file:.local-deps/ledgerhq-hw-app-exchange-0.28.0.tgz",
     "@ledgerhq/lumen-design-core": "0.1.30",
     "@ledgerhq/lumen-ui-react": "0.1.61",
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
     "buffer": "^6.0.3",
     "clsx": "^2.1.1",
     "react": "^19.2.0",
@@ -34,8 +37,6 @@
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
-    "@noble/curves": "1.9.7",
-    "@noble/hashes": "1.8.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^7.0.1",

@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
 import {
   Banner,
   Button,
@@ -19,10 +19,11 @@ import {
   TableHeaderRow,
   TableRoot,
   TableRow,
-  Tag,
   TextInput,
 } from "@ledgerhq/lumen-ui-react";
 import { ChevronDown, ChevronUp } from "@ledgerhq/lumen-ui-react/symbols";
+import { BREAK_ANYWHERE, IssuesTable, ROW } from "../components/IssuesTable";
+import { Section } from "../components/Section";
 import {
   CURVES,
   type CalEnv,
@@ -34,10 +35,7 @@ import {
   type SwapFormatChoice,
   type TransactionType,
 } from "./logic";
-import type {
-  CheckResult,
-  ExchangePayloadCheckerViewModel,
-} from "./useExchangePayloadCheckerViewModel";
+import type { ExchangePayloadCheckerViewModel } from "./useExchangePayloadCheckerViewModel";
 
 const CURVE_ITEMS = CURVES.map(curve => ({ value: curve, label: curve }));
 
@@ -45,19 +43,6 @@ const renderSelectItem = (item: { value: string; label: string }) => (
   <SelectItem key={item.value} value={item.value}>
     <SelectItemText>{item.label}</SelectItemText>
   </SelectItem>
-);
-
-// Plain <td> instead of Lumen's TableCell, which always truncates: long values must wrap.
-const CELL = "px-12 py-8 align-top body-3 text-base whitespace-normal";
-const BREAK_ANYWHERE = `${CELL} font-mono break-all`;
-const BREAK_WORDS = `${CELL} break-words`;
-const ROW = "border-b border-muted-subtle last:border-b-0";
-
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="flex flex-col gap-12">
-    <h2 className="heading-5 text-base">{title}</h2>
-    {children}
-  </section>
 );
 
 const TransactionInputs = ({
@@ -328,43 +313,6 @@ const ModeHintBanner = ({
       </Button>
     }
   />
-);
-
-const IssuesTable = ({ issues }: { issues: CheckResult["issues"] }) => (
-  <TableRoot>
-    <Table>
-      <TableColGroup>
-        <TableCol className="w-112" />
-        <TableCol className="w-224" />
-        <TableCol className="w-176" />
-        <TableCol />
-      </TableColGroup>
-      <TableHeader>
-        <TableHeaderRow>
-          <TableHeaderCell>Severity</TableHeaderCell>
-          <TableHeaderCell>Code</TableHeaderCell>
-          <TableHeaderCell>Field</TableHeaderCell>
-          <TableHeaderCell>Message</TableHeaderCell>
-        </TableHeaderRow>
-      </TableHeader>
-      <TableBody>
-        {issues.map((issue, index) => (
-          <TableRow key={`${issue.code}-${issue.field ?? ""}-${index}`} className={ROW}>
-            <td className={CELL}>
-              <Tag
-                size="sm"
-                appearance={issue.severity === "error" ? "error" : "warning"}
-                label={issue.severity}
-              />
-            </td>
-            <td className={BREAK_ANYWHERE}>{issue.code}</td>
-            <td className={BREAK_ANYWHERE}>{issue.field ?? "-"}</td>
-            <td className={BREAK_WORDS}>{issue.message}</td>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </TableRoot>
 );
 
 const DecodedTable = ({ fields }: { fields: DecodedField[] }) => (

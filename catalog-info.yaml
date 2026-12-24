@@ -2,7 +2,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: exchange-payload-checker
-  description: Web tool for partners to check a Ledger Swap or Sell payload and signature without a device
+  description: Web tool for partners to check, generate and read Ledger Swap and Sell payloads and signatures in the browser, without a device
   tags:
     - tool
     - exchange
