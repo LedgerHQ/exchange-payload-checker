@@ -6,7 +6,7 @@ import { TEST_SCALAR } from "../test/keys";
 import { bytesToHex } from "./bytes";
 import { CURVE_IMPLEMENTATIONS, type Curve } from "./curves";
 import { publicKeyOf } from "./privateKey";
-import { signPayload, type SignFormat } from "./sign";
+import { isLongEnoughForDevice, signPayload, type SignFormat } from "./sign";
 
 const PAYLOAD = "CgNhYmM=";
 
@@ -73,5 +73,15 @@ describe("signPayload", () => {
       expect(signature[32]).not.toBe(0);
       expect(verifies(signature, `.${payload}`, "secp256k1")).toBe(true);
     }
+  });
+});
+
+describe("isLongEnoughForDevice", () => {
+  it.each([
+    [66, false],
+    [67, true],
+    [72, true],
+  ])("takes %i bytes: %s", (length, accepted) => {
+    expect(isLongEnoughForDevice(new Uint8Array(length))).toBe(accepted);
   });
 });
