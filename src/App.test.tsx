@@ -62,6 +62,8 @@ describe("App", () => {
     ["#generate", "Exchange Payload Generator"],
     ["#read", "Exchange Payload Reader"],
     ["#hex", "Key to Hex"],
+    ["#sign", "Provider Signer"],
+    ["#cal", "CAL Info Generator"],
     ["#unknown", "Exchange Payload Checker"],
     ["#Generate", "Exchange Payload Generator"],
     ["#/read/", "Exchange Payload Reader"],
