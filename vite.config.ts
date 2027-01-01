@@ -8,7 +8,8 @@ import { defineConfig } from "vitest/config";
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  // long.js, used by protobufjs, compiles a small WebAssembly module and falls back to JS without it.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
