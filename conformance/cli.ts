@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -22,6 +22,13 @@ const workDir = mkdtempSync(join(tmpdir(), "exchange-tool-conformance-"));
 // The CLI logs to stderr and prints its results to stdout.
 const run = (...args: string[]) =>
   execFileSync(BINARY, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+
+/** `run` that also returns what the CLI logs: `sign` and `cal` log the message they sign. */
+function runWithLogs(...args: string[]): { output: string; logs: string } {
+  const { status, stdout, stderr } = spawnSync(BINARY, args, { encoding: "utf8" });
+  if (status !== 0) throw new Error(`exchange-tool ${args.join(" ")} failed:\n${stderr}`);
+  return { output: stdout, logs: stderr };
+}
 
 export const samplePath = (name: string) => join(SAMPLES, name);
 export const readSample = (name: string) => readFileSync(samplePath(name), "utf8");
@@ -106,3 +113,79 @@ export function cliRead(
   }
   return { format: format as Base64Format, json };
 }
+
+const SIGNED_MESSAGE_PATTERN = /APDU to sign: ([0-9a-f]*)\n/;
+
+function match(pattern: RegExp, text: string, command: string): string {
+  const [, value] = pattern.exec(text) ?? [];
+  if (value === undefined) throw new Error(`Unexpected "${command}" output:\n${text}`);
+  return value;
+}
+
+export type CliProvider = { curve: Curve; name: string };
+
+// The long form of a flag takes a value that starts with "-".
+const providerFlags = ({ curve, name }: CliProvider) => [
+  "-c",
+  CURVE_FLAGS[curve],
+  `--name=${name}`,
+];
+
+/** The message `exchange-tool sign` signs and its DER signature, both in hex. */
+export function cliSign(provider: CliProvider): { apdu: string; signature: string } {
+  const { output, logs } = runWithLogs(
+    "sign",
+    ...providerFlags(provider),
+    publicKeyPath(provider.curve),
+  );
+  return {
+    apdu: match(SIGNED_MESSAGE_PATTERN, logs, "sign"),
+    signature: match(/--> Signature value:\n (\S*)\n/, output, "sign"),
+  };
+}
+
+export type CliCalProvider = CliProvider & { version: number; appName: string };
+
+const calFlags = (provider: CliCalProvider) => [
+  ...providerFlags(provider),
+  "-p",
+  publicKeyPath(provider.curve),
+  "-v",
+  String(provider.version),
+  `--app-name=${provider.appName}`,
+];
+
+/** What `exchange-tool cal live` prints, with the message it signed. */
+export function cliCalLive(provider: CliCalProvider): { json: string; apdu: string } {
+  const { output, logs } = runWithLogs("cal", "live", ...calFlags(provider));
+  return {
+    json: match(/--> Ledger Live format:\n (.*)\n$/s, output, "cal live"),
+    apdu: match(SIGNED_MESSAGE_PATTERN, logs, "cal live"),
+  };
+}
+
+/** What `exchange-tool cal cal` prints. */
+export const cliCalCal = (provider: CliCalProvider): string =>
+  match(/--> CAL format:\n (.*)\n$/s, run("cal", "cal", ...calFlags(provider)), "cal cal");
+
+/** What `exchange-tool cal coin` prints. */
+export const cliCalCoin = (coin: {
+  ticker: string;
+  appName: string;
+  magnitude: number;
+  chainId: number;
+}): string =>
+  match(
+    /--> CAL Coin format:\n (\S*)\n/,
+    run(
+      "cal",
+      "coin",
+      `--ticker=${coin.ticker}`,
+      `--application=${coin.appName}`,
+      "-m",
+      String(coin.magnitude),
+      "-c",
+      String(coin.chainId),
+    ),
+    "cal coin",
+  );

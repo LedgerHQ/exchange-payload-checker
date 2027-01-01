@@ -5,6 +5,8 @@ export const TOOLS = [
   { id: "generate", label: "Generate" },
   { id: "read", label: "Read" },
   { id: "hex", label: "Hex" },
+  { id: "sign", label: "Sign" },
+  { id: "cal", label: "CAL" },
 ] as const;
 
 export type ToolId = (typeof TOOLS)[number]["id"];
