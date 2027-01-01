@@ -60,6 +60,17 @@ async function paste(user: ReturnType<typeof userEvent.setup>, label: RegExp, va
 }
 
 describe("ExchangePayloadChecker", () => {
+  it("keeps every field when Enter is pressed in a field", async () => {
+    const user = setup();
+
+    await paste(user, /^Payload/, SELL_PAYLOAD);
+    await paste(user, /^Signature/, SELL_SIGNATURE);
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByLabelText(/^Payload/)).toHaveValue(SELL_PAYLOAD);
+    expect(screen.getByLabelText(/^Signature/)).toHaveValue(SELL_SIGNATURE);
+  });
+
   it("validates a Sell NG payload with a custom key", async () => {
     const user = setup();
 
